@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Mercado Libre OAuth Callback</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f5f5f5;color:#222}
+    main{max-width:620px;margin:12vh auto;padding:32px;background:#fff;border:1px solid #ddd;border-radius:8px}
+    h1{font-size:24px;margin:0 0 16px}
+    p{line-height:1.6}
+    button{border:0;border-radius:6px;background:#3483fa;color:#fff;padding:12px 18px;font-size:16px;cursor:pointer}
+    button:disabled{background:#8bb9ff;cursor:default}
+    textarea{box-sizing:border-box;width:100%;min-height:110px;margin-top:16px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mercado Libre authorization received</h1>
+    <p id="status">The authorization result stays in this browser. It is not uploaded, logged, or stored by this page.</p>
+    <button id="copy" type="button">Copy authorization result</button>
+    <p>After copying, return to Codex to complete token setup.</p>
+    <textarea id="fallback" hidden readonly aria-label="Authorization result"></textarea>
+  </main>
+  <script>
+    (() => {
+      let callbackUrl = window.location.href;
+      const params = new URL(callbackUrl).searchParams;
+      const button = document.getElementById("copy");
+      const status = document.getElementById("status");
+      const fallback = document.getElementById("fallback");
+
+      if (!params.has("code") && !params.has("error")) {
+        status.textContent = "No authorization result was found. Start the Mercado Libre authorization flow first.";
+        button.disabled = true;
+        return;
+      }
+
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(callbackUrl);
+          history.replaceState(null, "", window.location.pathname);
+          callbackUrl = "";
+          button.disabled = true;
+          button.textContent = "Copied";
+          status.textContent = "Authorization result copied. Return to Codex to complete setup.";
+        } catch {
+          fallback.hidden = false;
+          fallback.value = callbackUrl;
+          fallback.focus();
+          fallback.select();
+          status.textContent = "Clipboard access was blocked. Copy the selected result below, then return to Codex.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
